@@ -1,5 +1,28 @@
 # CineSpot
 
+## Interfaz visual · Presentación
+
+Abre la interfaz con Python 3.9 o posterior, sin instalar dependencias:
+
+```bash
+python3 interfaz_web.py
+```
+
+Se abre automáticamente [CineSpot](http://127.0.0.1:8765) en el navegador. En macOS también puedes abrir `Iniciar CineSpot.command`. Conserva la terminal abierta mientras presentas; Ctrl+C cierra el servidor. Si el puerto está ocupado, usa `python3 interfaz_web.py --puerto 8766`.
+
+- **Demostración:** loop guiado de 16 segundos con Mateo, Lucía y Bruno; muestra lectura simultánea, duplicación y el efecto del Lock. Pausa, reinicio, desplazamiento en la línea de tiempo y velocidad. La barra espaciadora pausa o reproduce; el botón de la cabecera permite pantalla completa.
+- **Simulador:** ejecuta los hilos reales de Python con los parámetros elegidos. Muestra el inventario y el ID, orden de finalización, resultado y estado anterior/posterior de cada hilo.
+- **Comparar:** ejecuta las cuatro versiones con las mismas solicitudes iniciales y permite consultar sus hilos. El modelo básico concentra todas las solicitudes en A1.
+
+La demo es una explicación guiada, separada de las ejecuciones reales. El resultado de una carrera sin bloqueo depende del entrelazado; usa una demora de 100 ms para observarla con facilidad. Con Lock, las comprobaciones y reservas quedan protegidas.
+
+Las ilustraciones, fuentes e iconos están guardados en `web/assets`; la presentación no requiere internet. En movimiento reducido la demo comienza pausada. El servidor escucha únicamente en el equipo local y sirve la carpeta `web/`.
+
+```bash
+python3 -m unittest -v
+node --test web/animation.test.mjs
+```
+
 ## Integrantes
 
 - Josias Perez

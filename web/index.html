@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#35241f">
+  <meta name="description" content="Tres personas. Un mismo asiento. Descubre cómo un bloqueo evita las reservas duplicadas.">
+  <title>CineSpot · Reservas concurrentes</title>
+  <link rel="icon" href="/assets/icons/armchair.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+  <header class="marquee">
+    <a href="#demostracion" class="brand" aria-label="CineSpot, inicio"><span class="icon brand-seat" data-icon="armchair" aria-hidden="true"></span><span>CineSpot</span></a>
+    <nav aria-label="Navegación principal">
+      <a href="#demostracion" data-view="demostracion" aria-current="page">Demostración</a>
+      <a href="#simulador" data-view="simulador">Simulador</a>
+      <a href="#comparar" data-view="comparar">Comparar</a>
+    </nav>
+    <button class="icon-button present-button" id="fullscreen" title="Pantalla completa" aria-label="Activar pantalla completa"><span class="icon" data-icon="arrows-out"></span></button>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="demostracion" class="view demo-view" aria-label="Demostración guiada">
+      <div class="demo-layout">
+        <div class="demo-copy">
+          <p class="eyebrow">FUNCIÓN F01 <span>/</span> RESERVAS CONCURRENTES</p>
+          <h1><span>Tres personas.</span><span>Un mismo asiento.</span></h1>
+          <div class="participants" id="participants"></div>
+        </div>
+        <div class="scene-shell">
+          <div class="mode-caption" id="mode-caption"><span class="mode-sign">SIN BLOQUEO</span><strong id="scene-subtitle">Consulta simultánea</strong></div>
+          <div class="scene" id="scene" data-seat="free">
+            <img class="room" src="/assets/theater.png" alt="Sala de cine. Doce butacas orientadas a la pantalla; A1 es el asiento solicitado." draggable="false">
+            <img class="room seat-tint" src="/assets/theater.png" alt="" aria-hidden="true" draggable="false">
+            <div class="characters" aria-hidden="true">
+              <img class="character character-mateo" src="/assets/mateo.png" alt="" draggable="false">
+              <img class="character character-lucia" src="/assets/lucia.png" alt="" draggable="false">
+              <img class="character character-bruno" src="/assets/bruno.png" alt="" draggable="false">
+            </div>
+            <canvas id="connections" aria-hidden="true"></canvas>
+            <div class="request-card card-mateo" id="card-mateo"><strong>Mateo</strong><span>A1 libre</span><b class="card-port"></b></div>
+            <div class="request-card card-lucia" id="card-lucia"><strong>Lucía</strong><span>A1 libre</span><b class="card-port"></b></div>
+            <div class="request-card card-bruno" id="card-bruno"><strong>Bruno</strong><span>A1 libre</span><b class="card-port"></b></div>
+            <button id="seat-status" class="seat-status" title="Estado de A1" aria-label="Asiento A1 disponible"><span class="seat-status-icon icon" data-icon="check"></span><span class="seat-status-label">Libre</span></button>
+          </div>
+        </div>
+      </div>
+      <footer class="scene-controls" aria-label="Controles de la demostración">
+        <div class="narration"><span class="eyebrow">AHORA EN ESCENA</span><p id="narration">Los tres leen «libre» antes de que alguien reserve.</p><span class="loop-note"><span class="icon" data-icon="repeat"></span>Demo guiada · En loop</span></div>
+        <div class="transport">
+          <button id="toggle-play" class="play-button" aria-label="Pausar demostración"><span class="icon" data-icon="pause"></span></button>
+          <button id="restart" class="icon-button" title="Reiniciar" aria-label="Reiniciar demostración"><span class="icon" data-icon="arrow-counter-clockwise"></span></button>
+          <div class="timeline"><label class="sr-only" for="seek">Posición de la animación</label><input type="range" id="seek" min="0" max="15.99" step="0.01" value="2"><div class="timeline-phases"><button id="phase-unlocked" class="phase-current">Sin bloqueo</button><span></span><button id="phase-locked">Con bloqueo</button></div></div>
+          <output id="timer">00:02 / 00:16</output>
+          <label class="speed-control"><span class="sr-only">Velocidad de reproducción</span><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        </div>
+        <div class="scenario-bar"><span class="eyebrow">ESCENARIO</span><span>3 personas <i>·</i> Asiento A1 <i>·</i> 100 ms</span><button class="text-button" data-open-settings><span class="icon" data-icon="sliders-horizontal"></span>Ajustar escenario</button><a class="button primary" href="#simulador">Abrir simulador<span class="icon" data-icon="arrow-right"></span></a></div>
+      </footer>
+    </section>
+
+    <section id="simulador" class="view workspace-view" hidden aria-labelledby="sim-title">
+      <div class="page-heading"><div><p class="eyebrow">LABORATORIO DE CONCURRENCIA</p><h2 id="sim-title">Ahora, haz la prueba.</h2><p>Configura las solicitudes y observa qué ocurre en los hilos reales de Python.</p></div><span class="local-badge"><span></span>Motor Python local</span></div>
+      <div class="lab-layout">
+        <form id="simulation-form" class="configuration">
+          <p class="eyebrow">TU ESCENARIO</p>
+          <label for="thread-count">Personas / hilos <output id="thread-output">3</output></label><input id="thread-count" name="hilos" type="range" min="1" max="50" value="3">
+          <label for="resource-type">Recurso compartido</label><select id="resource-type" name="tipo"><option value="complejo">Diccionario · sala completa</option><option value="basico">Entero · un solo asiento</option></select>
+          <label for="requested-seat">Asiento solicitado</label><select id="requested-seat" name="asiento"></select><p class="field-help" id="seat-help">Todos intentarán reservar el mismo asiento.</p>
+          <label for="delay">Demora simulada <output id="delay-output">100 ms</output></label><input id="delay" name="demora_ms" type="range" min="0" max="2000" step="10" value="100"><p class="field-help">Tiempo entre comprobar la disponibilidad y registrar la reserva.</p>
+          <label class="switch-label" for="use-lock"><input type="checkbox" id="use-lock" name="usar_lock" checked><span class="switch-track" aria-hidden="true"></span><span>Proteger con Lock<small>Una sola sección crítica</small></span></label>
+          <button class="button primary run-button" type="submit"><span class="icon" data-icon="play"></span>Ejecutar simulación</button>
+          <p id="simulation-error" class="error-message" role="alert" hidden></p>
+        </form>
+        <div class="lab-output">
+          <div class="result-heading"><span class="eyebrow">ESTADO DE LA SALA</span><span id="run-caption">Lista para comenzar</span></div>
+          <div class="seat-map" id="seat-map" aria-label="Inventario de asientos"><span class="map-screen">PANTALLA</span><div id="map-seats"></div></div>
+          <div id="run-summary" class="run-summary"><span class="icon" data-icon="info"></span><p>Un hilo por persona. Un inventario compartido.<br>Ejecuta para ver las reservas, los rechazos y las posibles duplicaciones.</p></div>
+          <div class="result-section"><div class="section-heading"><h3>Lo que hizo cada hilo</h3><span id="run-time"></span></div><p class="empty-note" id="results-empty">Aquí aparecerán los resultados de tu ejecución.</p><div id="results-table" class="table-scroll"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparar" class="view workspace-view" hidden aria-labelledby="compare-title">
+      <div class="page-heading"><div><p class="eyebrow">EL MISMO PROBLEMA, CUATRO VERSIONES</p><h2 id="compare-title">La diferencia está en el bloqueo.</h2><p>Compara el entero y el diccionario con las mismas solicitudes iniciales.</p></div></div>
+      <div class="comparison-toolbar"><div><span class="eyebrow">ESCENARIO ACTUAL</span><p id="compare-config">3 personas · Asiento A1 · 100 ms</p></div><button class="text-button" data-open-settings><span class="icon" data-icon="sliders-horizontal"></span>Ajustar escenario</button><button id="compare-run" class="button primary"><span class="icon" data-icon="play"></span>Comparar las 4 versiones</button></div>
+      <div id="comparison-error" class="error-message" role="alert" hidden></div>
+      <div id="comparison-output" class="comparison-output"><div class="comparison-intro"><img src="/assets/theater.png" alt="Sala de cine ilustrada"><div><h3>¿Qué cambia cuando usamos Lock?</h3><p>Sin protección, comprobar y reservar pueden entrelazarse. Con protección, cada hilo ve el estado que dejó el anterior.</p><p>Ejecuta las cuatro versiones para observarlo.</p></div></div></div>
+      <p class="comparison-note">El tipo básico representa un único asiento: todas sus solicitudes van a A1. Sin bloqueo, la aparición de una carrera depende del entrelazado de los hilos; con demora 0 puede no observarse.</p>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title"><div class="dialog-heading"><div><p class="eyebrow">PERSONALIZA TU PRUEBA</p><h2 id="settings-title">Ajustar escenario</h2></div><button class="icon-button" data-close-dialog aria-label="Cerrar ajustes"><span class="icon" data-icon="x"></span></button></div><p>La demostración guiada usa tres personas. Puedes cambiar los parámetros y ejecutar tu propio escenario en el simulador.</p><div id="settings-summary"></div><div class="dialog-actions"><button class="button secondary" data-close-dialog>Volver a la demo</button><button class="button primary" id="go-to-settings">Configurar simulación<span class="icon" data-icon="arrow-right"></span></button></div></dialog>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-heading"><h2 id="detail-title">Detalle de la ejecución</h2><button class="icon-button" data-close-dialog aria-label="Cerrar detalle"><span class="icon" data-icon="x"></span></button></div><div id="detail-content"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
