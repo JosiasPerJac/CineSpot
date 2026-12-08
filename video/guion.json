@@ -1,0 +1,60 @@
+{
+  "voces": { "A": "Josias", "B": "Jorge" },
+  "escenas": [
+    {
+      "id": 1, "titulo": "Presentación",
+      "clips": [ { "escena": "intro", "duracion": 13 } ],
+      "lineas": [
+        ["A", "Hola, somos Josias Pérez y Jorge Colamarco. Este es CineSpot, un simulador de reservas de asientos de cine."],
+        ["B", "El reto: si varias personas reservan a la vez, un asiento no puede venderse dos veces."]
+      ]
+    },
+    {
+      "id": 2, "titulo": "La interfaz y las cuatro versiones",
+      "clips": [ { "segmento": "interfaz", "desde": 0.5, "hasta": 13.5 }, { "escena": "consola", "duracion": 6 } ],
+      "lineas": [
+        ["B", "Cada persona es un hilo de Python. En el simulador elegimos el recurso compartido, un entero o un diccionario de asientos, y si lo protegemos con Lock."],
+        ["A", "Esas dos opciones forman las cuatro versiones, que también están en el menú por consola."]
+      ]
+    },
+    {
+      "id": 3, "titulo": "Recurso compartido y sección crítica",
+      "clips": [ { "escena": "codigo", "duracion": 20 } ],
+      "lineas": [
+        ["A", "El recurso compartido es el mapa de asientos de la función, que todos los hilos leen y modifican."],
+        ["B", "La sección crítica está en reservar_asiento: comprobar que el asiento esté libre, procesar el pago y registrar la reserva. Esos pasos deben ocurrir como una sola operación."]
+      ]
+    },
+    {
+      "id": 4, "titulo": "Sin Lock: el problema",
+      "clips": [ { "segmento": "demo_sin_lock" }, { "segmento": "sim_sin_lock" } ],
+      "lineas": [
+        ["B", "Primero, sin Lock: Mateo, Lucía y Bruno piden el asiento A1."],
+        ["A", "Los tres leen «libre» antes de que alguien escriba, y los tres reciben confirmación. En la ejecución real pasa lo mismo: A1 se confirmó a tres personas y solo quedó registrada la última. Es una condición de carrera."]
+      ]
+    },
+    {
+      "id": 5, "titulo": "Con Lock: la solución",
+      "clips": [ { "segmento": "demo_con_lock" }, { "segmento": "sim_con_lock" } ],
+      "lineas": [
+        ["A", "Ahora, con threading.Lock."],
+        ["B", "Solo un hilo entra a la sección crítica a la vez. El primero confirma A1; los demás esperan su turno y encuentran el asiento ocupado: una confirmada, dos rechazadas."]
+      ]
+    },
+    {
+      "id": 6, "titulo": "Comparación de las cuatro versiones",
+      "clips": [ { "segmento": "comparar", "desde": 0.5, "hasta": 13 } ],
+      "lineas": [
+        ["B", "Con las mismas solicitudes, las cuatro versiones lo confirman: sin Lock hay duplicados en ambos tipos; con Lock, ninguno."]
+      ]
+    },
+    {
+      "id": 7, "titulo": "Cierre",
+      "clips": [ { "escena": "cierre", "duracion": 12 } ],
+      "lineas": [
+        ["A", "El beneficio principal: con un Lock breve alrededor de comprobar y reservar, cada asiento tiene un solo dueño,"],
+        ["B", "y la disponibilidad es confiable aunque las reservas lleguen al mismo tiempo. ¡Gracias!"]
+      ]
+    }
+  ]
+}

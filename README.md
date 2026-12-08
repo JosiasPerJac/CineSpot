@@ -1,5 +1,11 @@
 # CineSpot
 
+## Video de presentación
+
+▶️ **[Ver el video en YouTube](https://youtu.be/bKmVl2bIYfQ)** (1:54)
+
+Presenta el proyecto, la interfaz web y por consola con las cuatro versiones, el recurso compartido y la sección crítica, y compara la ejecución sin sincronización con la versión protegida con `threading.Lock`. Se produjo con el motor de animación propio que está en `video/` (ver `video/cubo/README.md`).
+
 ## Interfaz visual · Presentación
 
 Abre la interfaz con Python 3.9 o posterior, sin instalar dependencias:

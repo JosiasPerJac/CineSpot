@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cubo · motor de animación</title>
+<link rel="stylesheet" href="/web/assets/fonts/fonts.css">
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #marco { position: relative; transform-origin: 0 0; }
+  canvas { position: absolute; left: 0; top: 0; display: block; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/video/node_modules/three/build/three.module.js",
+  "three/addons/": "/video/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="marco"><canvas id="lienzo"></canvas><canvas id="capa"></canvas></div>
+<script type="module">
+import { Motor } from './motor.js';
+const q = new URLSearchParams(location.search);
+const ruta = q.get('h') || '/video/cubo/historias/prueba.js';
+const historia = (await import(ruta)).default;
+const motor = new Motor(historia, { ancho: Number(q.get('w')) || undefined, alto: Number(q.get('hgt')) || undefined });
+document.getElementById('marco').style.width = motor.W + 'px';
+document.getElementById('marco').style.height = motor.H + 'px';
+window.cubo = { motor, duracion: motor.duracion, fps: motor.fps, render: t => motor.render(t), sonidos: () => motor.eventosSonido(), audio: historia.audio ?? {} };
+await motor.preparar();
+if (q.has('t')) await motor.render(Number(q.get('t')));
+// modo vista previa en navegador: reproduce en tiempo real con ?play
+if (q.has('play')) {
+  const ajustar = () => { const k = Math.min(innerWidth / motor.W, innerHeight / motor.H); document.getElementById('marco').style.transform = `scale(${k})`; };
+  ajustar(); addEventListener('resize', ajustar);
+  const t0 = performance.now(), desde = Number(q.get('desde') || 0);
+  const bucle = async () => { await motor.render((desde + (performance.now() - t0) / 1000) % motor.duracion); requestAnimationFrame(bucle); };
+  bucle();
+}
+window.cubo.listo = true;
+</script>
+</body>
+</html>

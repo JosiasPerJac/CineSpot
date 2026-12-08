@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CineSpot · escenas del video</title>
+<link rel="stylesheet" href="../web/assets/fonts/fonts.css">
+<style>
+  :root{--paper:#f4ead9;--ink:#25201b;--muted:#756a5c;--red:#b93123;--gold:#c39a57;--green:#53744d;--amber:#b97a1b;--dark:#34221d;--cream:#fff1d6}
+  *{box-sizing:border-box;margin:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+  body{font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
+  .stage{position:absolute;inset:0;overflow:hidden}
+  .scene{position:absolute;inset:0;display:none}
+  .paper{background:var(--paper) url('../web/assets/paper.png') repeat;background-size:640px}
+  .display{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
+  .abs{position:absolute}
+  .seat,svg{display:inline-block;flex:none}
+  .eyebrow{font-size:26px;font-weight:700;letter-spacing:4px;color:var(--red)}
+
+  /* INTRO */
+  #intro .dark{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#5a3428 0%,#34221d 45%,#170e0b 100%)}
+  #intro .dark::after{content:"";position:absolute;left:0;right:0;top:118px;height:12px;background:repeating-linear-gradient(90deg,#f0c47a 0 10px,transparent 10px 34px);opacity:.55;box-shadow:0 832px 0 #0000}
+  #intro .dark::before{content:"";position:absolute;left:0;right:0;bottom:118px;height:12px;background:repeating-linear-gradient(90deg,#f0c47a 0 10px,transparent 10px 34px);opacity:.55}
+  #intro .logo{left:0;right:0;top:300px;text-align:center;color:var(--cream)}
+  #intro .logo .name{font-size:230px;line-height:1;display:inline-flex;align-items:center;gap:36px}
+  #intro .logo .seat{width:190px;height:190px;color:#d4543f}
+  #intro .logo .tag{font-size:50px;font-weight:600;margin-top:26px;color:#f4dfb5}
+  #intro .logo .team{font-size:34px;margin-top:40px;color:#e7cfa3;letter-spacing:1px}
+  #intro .problem{position:absolute;inset:0}
+  #intro .problem h1{left:110px;top:140px;font-size:104px;line-height:1.04}
+  #intro .problem h1 span{display:block}
+  #intro .problem h1 span+span{color:var(--red)}
+  #intro .theater{right:-30px;top:250px;width:1060px;border-radius:6px}
+  .person{width:250px;text-align:center}
+  .person img{height:370px;margin:0 auto;filter:drop-shadow(0 12px 14px #0003)}
+  .chip{display:inline-block;margin-top:12px;padding:10px 22px;border-radius:40px;background:#fff8ea;border:2px solid var(--line,#b8a996);font-size:28px;font-weight:700}
+  #intro .question{left:110px;right:110px;bottom:70px;text-align:center;font-size:62px;padding:26px 30px;background:var(--red);color:var(--cream);border-radius:8px;box-shadow:0 14px 30px #0004}
+
+  /* CONSOLA */
+  #consola .label{left:120px;top:80px}
+  #consola h2{left:120px;top:122px;font-size:92px}
+  #consola .term{left:120px;top:270px;width:1680px;height:720px;background:#12100e;border-radius:14px;box-shadow:0 24px 60px #0005;overflow:hidden}
+  #consola .bar{height:56px;background:#2b2622;display:flex;align-items:center;gap:12px;padding:0 22px;color:#cfc4b4;font-size:24px}
+  #consola .bar i{width:16px;height:16px;border-radius:50%;background:#e0604f;display:inline-block}
+  #consola .bar i:nth-child(2){background:#e5b351}#consola .bar i:nth-child(3){background:#68b15c}
+  #consola pre{font-family:Consolas,"Cascadia Mono",monospace;font-size:33px;line-height:1.5;color:#eadfcd;padding:26px 40px;white-space:pre}
+  #consola .hl{position:absolute;left:28px;width:1080px;height:200px;border:4px solid var(--gold);border-radius:10px;background:#c39a5722}
+  #consola .hl-note{font-size:34px;font-weight:700;color:#f4dfb5;background:#c39a5733;padding:14px 24px;border-radius:8px;border:2px solid var(--gold)}
+
+  /* CODIGO */
+  #codigo h2{left:100px;top:118px;font-size:84px}
+  #codigo .label{left:100px;top:76px}
+  #codigo .code{left:100px;top:250px;width:1130px;height:770px;background:#1d1916;border-radius:14px;box-shadow:0 20px 50px #0004;padding:26px 0}
+  #codigo .line{position:relative;height:40px;padding-left:46px;font-family:Consolas,"Cascadia Mono",monospace;font-size:21.5px;line-height:40px;color:#e9dfcf;white-space:pre}
+  #codigo .line .k{color:#e28d6c}#codigo .line .s{color:#b9cf98}#codigo .line .c{color:#d9b66c}#codigo .line .n{color:#9fc2d8}
+  #codigo .mark{position:absolute;left:14px;right:14px;border-radius:8px;transition:none}
+  #codigo .bracket{position:absolute;left:1240px;width:28px;border:5px solid var(--red);border-left:0;border-radius:0 10px 10px 0}
+  #codigo .critlabel{left:1290px;font-size:46px;color:var(--red)}
+  #codigo .step{left:1290px;font-size:31px;font-weight:700;display:flex;align-items:center;gap:14px}
+  #codigo .step b{display:inline-flex;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;align-items:center;justify-content:center;font-size:28px}
+  #codigo .res{left:1290px;top:250px;width:560px}
+  #codigo .res h3{font-size:30px;letter-spacing:3px;color:var(--red);margin-bottom:16px}
+  #codigo .seats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  #codigo .seatc{background:#fff8ea;border:2px solid #b8a996;border-radius:10px;padding:12px 14px;font-size:24px}
+  #codigo .seatc strong{display:block;font-size:30px}
+  #codigo .seatc small{font-family:Consolas,monospace;font-size:19px;color:var(--muted)}
+  #codigo .basic{margin-top:22px;font-size:26px;background:#fff8ea;border:2px dashed #b8a996;border-radius:10px;padding:14px 18px}
+  #codigo .lockbox{left:1290px;width:560px;padding:22px 26px;background:var(--green);color:#fff;border-radius:10px;font-size:32px;font-weight:700;line-height:1.3}
+  #codigo .lockbox small{display:block;font-weight:500;font-size:26px;opacity:.92;margin-top:6px}
+
+  /* CIERRE */
+  #cierre h2{left:0;right:0;top:110px;text-align:center;font-size:120px}
+  #cierre .seatbig{left:810px;top:330px;width:300px;height:300px;border-radius:26px;background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 40px #0003}
+  #cierre .seatbig svg{width:120px;height:120px}
+  #cierre .seatbig strong{font-family:Anton,Impact,sans-serif;font-size:64px;line-height:1}
+  #cierre .seatbig span{font-size:34px;font-weight:700}
+  #cierre .p{top:350px;width:260px;text-align:center}
+  #cierre .p img{height:250px;margin:0 auto;object-fit:cover;object-position:top;width:200px;border-radius:14px}
+  #cierre .p .chip{font-size:26px}
+  #cierre .ok{background:#e2ecd9;border-color:var(--green);color:var(--green)}
+  #cierre .no{background:#f6ddd6;border-color:var(--red);color:var(--red)}
+  #cierre .benefit{left:160px;right:160px;top:770px;text-align:center;font-size:52px;font-weight:700;line-height:1.25}
+  #cierre .benefit em{font-style:normal;color:var(--green)}
+  #cierre .end{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#5a3428 0%,#34221d 45%,#170e0b 100%)}
+  #cierre .endtxt{position:absolute;left:0;right:0;top:330px;text-align:center;color:var(--cream)}
+  #cierre .endtxt .name{font-size:170px;line-height:1;display:inline-flex;align-items:center;gap:30px}
+  #cierre .endtxt .seat{width:140px;height:140px;color:#d4543f}
+  #cierre .endtxt p{font-size:40px;margin-top:30px;color:#f4dfb5}
+  #cierre .endtxt .gracias{font-size:76px;margin-top:40px}
+
+  /* SUBTITULOS (solo para imágenes de subtítulo) */
+  #sub{position:absolute;left:0;right:0;bottom:46px;text-align:center;display:none}
+  #sub span{display:inline-block;max-width:1600px;padding:14px 30px;border-radius:10px;background:#140d0bd9;color:#fff8ea;font-size:40px;font-weight:600;line-height:1.3}
+  #sub b{color:#f0c47a;font-weight:700;margin-right:10px}
+  body.transparent{background:transparent}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- ===================== INTRO ===================== -->
+<section class="scene" id="intro">
+  <div class="dark"></div>
+  <div class="abs logo" id="i-logo">
+    <div class="name display"><svg class="seat" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,88.8V72a40,40,0,0,0-40-40H80A40,40,0,0,0,40,72V88.8a40,40,0,0,0,0,78.4V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V167.2a40,40,0,0,0,0-78.4ZM80,48h96a24,24,0,0,1,24,24V88.8A40.07,40.07,0,0,0,168,128H88A40.07,40.07,0,0,0,56,88.8V72A24,24,0,0,1,80,48ZM208.39,152H208a8,8,0,0,0-8,8v40H56V160a8,8,0,0,0-8-8h-.39A24,24,0,1,1,72,128v40a8,8,0,0,0,16,0V144h80v24a8,8,0,0,0,16,0V128a24,24,0,1,1,24.39,24Z"/></svg>CineSpot</div>
+    <div class="tag">Reservas de asientos con hilos en Python</div>
+    <div class="team">Josias Pérez · Jorge Colamarco</div>
+  </div>
+  <div class="problem paper" id="i-problem">
+    <p class="abs eyebrow" style="left:114px;top:96px">FUNCIÓN F01 · ASIENTO A1</p>
+    <h1 class="abs display"><span id="i-h1a">Tres personas.</span><span id="i-h1b">Un mismo asiento.</span></h1>
+    <img class="abs theater" id="i-theater" src="../web/assets/theater.png" alt="">
+    <div class="abs person" id="i-p0" style="left:90px;top:400px"><img src="../web/assets/mateo.png" alt=""><span class="chip">Mateo → A1</span></div>
+    <div class="abs person" id="i-p1" style="left:320px;top:400px"><img src="../web/assets/lucia.png" alt=""><span class="chip">Lucía → A1</span></div>
+    <div class="abs person" id="i-p2" style="left:550px;top:400px"><img src="../web/assets/bruno.png" alt=""><span class="chip">Bruno → A1</span></div>
+    <div class="abs question display" id="i-q">¿Cómo evitar que A1 se venda dos veces?</div>
+  </div>
+</section>
+
+<!-- ===================== CONSOLA ===================== -->
+<section class="scene paper" id="consola">
+  <p class="abs eyebrow label">TAMBIÉN POR CONSOLA</p>
+  <h2 class="abs display">python interfaz_consola.py</h2>
+  <div class="abs term">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left:14px">Windows PowerShell · CineSpot</span></div>
+    <pre id="c-pre"></pre>
+    <div class="hl" id="c-hl" style="top:248px"></div>
+  </div>
+  <div class="abs hl-note" id="c-note" style="top:770px;left:1330px">Las 4 versiones<br>= recurso × Lock</div>
+</section>
+
+<!-- ===================== CODIGO ===================== -->
+<section class="scene paper" id="codigo">
+  <p class="abs eyebrow label">salas.py · clase SalaCine</p>
+  <h2 class="abs display" id="k-title">Recurso compartido y sección crítica</h2>
+  <div class="abs code" id="k-code"></div>
+  <div class="abs res" id="k-res">
+    <h3>RECURSO COMPARTIDO</h3>
+    <p style="font-size:27px;margin-bottom:16px">El mapa de asientos de la función F01, el mismo para todos los hilos.</p>
+    <div class="seats">
+      <div class="seatc"><strong>A1</strong><small>estado: 0<br>usuario: None</small></div>
+      <div class="seatc"><strong>A2</strong><small>estado: 0<br>usuario: None</small></div>
+      <div class="seatc"><strong>A3</strong><small>estado: 0<br>usuario: None</small></div>
+    </div>
+    <div class="basic"><b>Tipo básico:</b> un entero, <code>0</code> libre · <code>1</code> reservado</div>
+  </div>
+  <div class="abs bracket" id="k-br"></div>
+  <div class="abs critlabel display" id="k-crit">SECCIÓN CRÍTICA</div>
+  <div class="abs step" id="k-s1"><b>1</b>Comprobar que A1 esté libre</div>
+  <div class="abs step" id="k-s2"><b>2</b>Procesar el pago (demora)</div>
+  <div class="abs step" id="k-s3"><b>3</b>Registrar la reserva</div>
+  <div class="abs lockbox" id="k-lock">threading.Lock<small>Un solo hilo dentro de la sección crítica; los demás esperan su turno.</small></div>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section class="scene paper" id="cierre">
+  <h2 class="abs display" id="z-title">Un asiento, un solo dueño.</h2>
+  <div class="abs p" id="z-p0" style="left:500px"><img src="../web/assets/mateo.png" alt=""><span class="chip ok">Mateo ✓</span></div>
+  <div class="abs seatbig" id="z-seat"><svg class="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,88.8V72a40,40,0,0,0-40-40H80A40,40,0,0,0,40,72V88.8a40,40,0,0,0,0,78.4V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V167.2a40,40,0,0,0,0-78.4ZM80,48h96a24,24,0,0,1,24,24V88.8A40.07,40.07,0,0,0,168,128H88A40.07,40.07,0,0,0,56,88.8V72A24,24,0,0,1,80,48ZM208.39,152H208a8,8,0,0,0-8,8v40H56V160a8,8,0,0,0-8-8h-.39A24,24,0,1,1,72,128v40a8,8,0,0,0,16,0V144h80v24a8,8,0,0,0,16,0V128a24,24,0,1,1,24.39,24Z"/></svg><strong>A1</strong><span>Mateo</span></div>
+  <div class="abs p" id="z-p1" style="left:1160px"><img src="../web/assets/lucia.png" alt=""><span class="chip no">Lucía · ocupado</span></div>
+  <div class="abs p" id="z-p2" style="left:1420px"><img src="../web/assets/bruno.png" alt=""><span class="chip no">Bruno · ocupado</span></div>
+  <div class="abs benefit" id="z-ben">Un Lock breve alrededor de <em>comprobar y reservar</em><br>mantiene la disponibilidad confiable bajo concurrencia.</div>
+  <div class="end" id="z-end">
+    <div class="endtxt">
+      <div class="name display"><svg class="seat" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,88.8V72a40,40,0,0,0-40-40H80A40,40,0,0,0,40,72V88.8a40,40,0,0,0,0,78.4V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V167.2a40,40,0,0,0,0-78.4ZM80,48h96a24,24,0,0,1,24,24V88.8A40.07,40.07,0,0,0,168,128H88A40.07,40.07,0,0,0,56,88.8V72A24,24,0,0,1,80,48ZM208.39,152H208a8,8,0,0,0-8,8v40H56V160a8,8,0,0,0-8-8h-.39A24,24,0,1,1,72,128v40a8,8,0,0,0,16,0V144h80v24a8,8,0,0,0,16,0V128a24,24,0,1,1,24.39,24Z"/></svg>CineSpot</div>
+      <p>Josias Pérez · Jorge Colamarco</p>
+      <div class="gracias display">¡Gracias!</div>
+    </div>
+  </div>
+</section>
+
+<div id="sub"><span></span></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function set(el, o, dx = 0, dy = 0, s = 1) {
+  if (typeof el === 'string') el = $(el);
+  el.style.opacity = o;
+  el.style.transform = `translate(${dx}px,${dy}px) scale(${s})`;
+}
+function fadeUp(el, t, a, d = .6, dist = 40) { const p = eo(seg(t, a, a + d)); set(el, p, 0, (1 - p) * dist); }
+
+/* ---------- CÓDIGO ---------- */
+const CODE = [
+  ['k', 'class SalaCine:'],
+  ['', '    def __init__(self, id_funcion, ids_asientos):'],
+  ['', '        self._asientos = {a: {"estado": 0, "usuario": None}'],
+  ['', '                          for a in ids_asientos}'],
+  ['', '        self._lock = threading.Lock()'],
+  ['', ''],
+  ['', '    def reservar_asiento(self, id_asiento, usuario, usar_lock=True, demora=0.0):'],
+  ['', '        with self._lock if usar_lock else nullcontext():'],
+  ['', '            antes = self.consultar()'],
+  ['', '            registro = self._asientos.get(id_asiento)'],
+  ['', '            if registro is None:'],
+  ['', '                return INVALIDA, antes, antes'],
+  ['', '            if registro["estado"] == 1:'],
+  ['', '                return OCUPADO, antes, antes'],
+  ['', '            _procesar_pago(demora)'],
+  ['', '            self._asientos[id_asiento] = {"estado": 1, "usuario": usuario}'],
+  ['', '            return CONFIRMADA, antes, self.consultar()'],
+];
+function colorize(line) {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const re = /("[^"]*")|\b(class|def|with|if|else|return|for|in|is|None|True)\b|(threading\.Lock|nullcontext|_procesar_pago)|\b(\d+(?:\.\d+)?)\b/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const cls = m[1] ? 's' : m[2] ? 'k' : m[3] ? 'n' : 'c';
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+const codeBox = $('#k-code');
+const LINE_H = 40, CODE_TOP = 250 + 26;
+codeBox.innerHTML = '<div class="mark" id="m-res"></div><div class="mark" id="m-crit"></div><div class="mark" id="m-lock"></div><div class="mark" id="m-step"></div>' +
+  CODE.map(([, l]) => `<div class="line">${colorize(l) || ' '}</div>`).join('');
+function markLines(id, from, to, color, o) {
+  const m = $(id);
+  m.style.top = (26 + from * LINE_H - 2) + 'px';
+  m.style.height = ((to - from + 1) * LINE_H + 4) + 'px';
+  m.style.background = color;
+  m.style.opacity = o;
+}
+const lineY = i => CODE_TOP + i * LINE_H;
+
+/* ---------- CONSOLA ---------- */
+const CONSOLE = `PS C:\\CineSpot> python interfaz_consola.py
+========== CineSpot · Reservas concurrentes ==========
+Configuración: 3 hilos | Asientos: A1, A2, A3 | Asiento pedido: A1 | Demora: 100 ms
+  1. Tipo básico (entero)        SIN Lock
+  2. Tipo básico (entero)        CON Lock
+  3. Tipo complejo (diccionario) SIN Lock
+  4. Tipo complejo (diccionario) CON Lock
+  5. Ejecutar y comparar las 4 versiones
+  6. Cambiar configuración
+  0. Salir
+Elige una opción: _`.split('\n');
+
+/* ---------- RENDER ---------- */
+const scenes = {
+  intro(t) {
+    // 0–4.6 logo; 4.6–5.4 transición; 5.4–12 problema
+    const logoIn = eo(seg(t, .1, 1.1));
+    const out = seg(t, 4.4, 5.2);
+    set('#i-logo', logoIn * (1 - out), 0, (1 - logoIn) * 40, .94 + .06 * logoIn);
+    $('#i-logo .team').style.opacity = eo(seg(t, 1.4, 2.2));
+    $('#i-logo .tag').style.opacity = eo(seg(t, .8, 1.6));
+    const pr = eio(seg(t, 4.4, 5.2));
+    $('#i-problem').style.clipPath = `inset(0 ${(1 - pr) * 100}% 0 0)`;
+    $('#i-problem').style.display = pr > 0 ? 'block' : 'none';
+    fadeUp('#i-h1a', t, 5.0);
+    fadeUp('#i-h1b', t, 5.5);
+    { const p = eo(seg(t, 5.2, 6.4)); set('#i-theater', p, (1 - p) * 120, 0); }
+    [0, 1, 2].forEach(i => { const p = eo(seg(t, 5.8 + i * .45, 6.8 + i * .45)); set(`#i-p${i}`, p, (p - 1) * 260, 0); });
+    { const p = eo(seg(t, 8.6, 9.3)); set('#i-q', p, 0, (1 - p) * 60, .96 + .04 * p); }
+  },
+  consola(t) {
+    fadeUp('#consola .label', t, 0, .5); fadeUp('#consola h2', t, .15, .5);
+    const n = Math.floor(clamp((t - .6) / .17, 0, CONSOLE.length));
+    $('#c-pre').textContent = CONSOLE.slice(0, n).join('\n');
+    const h = eo(seg(t, 3.2, 3.8));
+    // líneas 3–6 (las cuatro versiones)
+    const hl = $('#c-hl'); hl.style.top = (56 + 26 + 3 * 49.5 - 4) + 'px'; hl.style.height = (4 * 49.5 + 10) + 'px';
+    hl.style.opacity = h;
+    set('#c-note', h, (1 - h) * 40, 0);
+  },
+  codigo(t) {
+    fadeUp('#codigo .label', t, 0, .5); fadeUp('#k-title', t, .1, .5);
+    { const p = eo(seg(t, .3, 1)); set('#k-code', p, (p - 1) * 60, 0); }
+    // 1) Recurso compartido 0.8–7
+    const res = seg(t, 1.2, 1.8) * (1 - seg(t, 6.8, 7.3));
+    markLines('#m-res', 2, 3, '#c39a5755', res);
+    { const p = eo(seg(t, 1.4, 2.1)) * (1 - seg(t, 6.8, 7.3)); set('#k-res', p, (1 - p) * 40, 0); }
+    // 2) Sección crítica 7.2–15
+    const crit = eo(seg(t, 7.4, 8.1));
+    markLines('#m-crit', 8, 15, '#b9312330', crit);
+    const br = $('#k-br'); br.style.top = (lineY(8) - 4) + 'px'; br.style.height = (8 * LINE_H + 8) + 'px';
+    set(br, crit, (1 - crit) * -20, 0);
+    const cl = $('#k-crit'); cl.style.top = (lineY(8) - 18) + 'px'; set(cl, crit, (1 - crit) * 30, 0);
+    const steps = [[12, 9.0], [14, 10.6], [15, 12.2]];
+    steps.forEach(([line, at], i) => {
+      const el = $(`#k-s${i + 1}`); el.style.top = (lineY(8) + 70 + i * 92) + 'px';
+      const p = eo(seg(t, at, at + .5)); set(el, p, (1 - p) * 30, 0);
+    });
+    // marca del paso activo
+    let active = -1; steps.forEach(([line, at], i) => { if (t >= at && t < 14.6) active = i; });
+    if (active >= 0) markLines('#m-step', steps[active][0], steps[active][0] + (active === 0 ? 1 : 0), '#b9312360', 1);
+    else $('#m-step').style.opacity = 0;
+    // 3) Lock 14.6–20
+    const lk = eo(seg(t, 14.8, 15.5));
+    markLines('#m-lock', 7, 7, '#53744d88', lk);
+    const lb = $('#k-lock'); lb.style.top = (lineY(7) - 200) + 'px'; set(lb, lk, 0, (1 - lk) * 30);
+  },
+  cierre(t) {
+    fadeUp('#z-title', t, .1, .6);
+    { const p = eo(seg(t, .5, 1.2)); set('#z-seat', p, 0, 0, .7 + .3 * p); }
+    fadeUp('#z-p0', t, 1.0); fadeUp('#z-p1', t, 1.4); fadeUp('#z-p2', t, 1.7);
+    fadeUp('#z-ben', t, 2.6, .7);
+    const e = eio(seg(t, 7.0, 7.8));
+    $('#z-end').style.opacity = e; $('#z-end').style.display = e > 0 ? 'block' : 'none';
+    { const p = eo(seg(t, 7.4, 8.3)); set('#z-end .endtxt', p, 0, (1 - p) * 30); }
+    $('#z-end .gracias').style.opacity = eo(seg(t, 8.0, 8.6));
+  },
+};
+window.render = (name, t) => {
+  document.querySelectorAll('.scene').forEach(s => s.style.display = s.id === name ? 'block' : 'none');
+  scenes[name](t);
+};
+window.subtitle = (speaker, text) => {
+  document.body.classList.add('transparent');
+  document.querySelectorAll('.scene').forEach(s => s.style.display = 'none');
+  $('#sub').style.display = 'block';
+  $('#sub span').innerHTML = (speaker ? `<b>${speaker}:</b>` : '') + text;
+};
+const q = new URLSearchParams(location.search);
+if (q.get('s')) render(q.get('s'), Number(q.get('t') || 0));
+</script>
+</body>
+</html>
